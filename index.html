@@ -12,206 +12,362 @@
     body {
       margin: 0;
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
       background-color: #ffffff;
-      color: #0f172a;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    .card {
-      width: 100%;
-      max-width: 440px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 20px;
-      padding: 32px 24px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
-      text-align: center;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      color: #15803d;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #0f172a;
-    }
-
-    .subtitle {
-      margin: 8px 0 24px;
-      font-size: 14px;
-      color: #64748b;
-      line-height: 1.5;
-    }
-
-    .greeting {
-      margin: 0 0 20px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      font-size: 16px;
-      font-weight: 600;
       color: #1e293b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 28px 16px 48px;
     }
 
-    .field {
-      text-align: left;
-      margin-bottom: 20px;
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 6px;
-    }
-
-    select {
+    .container {
       width: 100%;
-      padding: 12px 14px;
-      font-size: 15px;
-      color: #0f172a;
-      background-color: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      outline: none;
-      transition: border-color 0.2s;
+      max-width: 820px;
+      margin: 0 auto;
     }
 
-    select:focus {
-      border-color: #16a34a;
+    /* Cabecera estilo tablero de juego con cinta */
+    .header-card {
+      position: relative;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 0 20px 22px;
+      margin-bottom: 24px;
+      text-align: center;
+      box-shadow: 0 6px 0 #e2e8f0;
     }
 
-    .roulette-box {
-      min-height: 92px;
+    .header-ribbon {
+      margin: 0 -28px 16px;
+      padding: 13px 20px;
+      background: #06b6d4;
+      border-bottom: 4px solid #0891b2;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.22);
+    }
+
+    .instruction {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .sub-instruction {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    /* Grilla de tarjetas de participantes estilo juego */
+    .names-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .name-tile {
+      position: relative;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 14px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-bottom: 5px solid #cbd5e1;
+      border-radius: 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .name-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.07);
+    }
+
+    .name-tile:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .name-tile.theme-cyan { border-bottom-color: #06b6d4; }
+    .name-tile.theme-cyan:hover { border-color: #06b6d4; }
+    .name-tile.theme-pink { border-bottom-color: #ec4899; }
+    .name-tile.theme-pink:hover { border-color: #ec4899; }
+    .name-tile.theme-lime { border-bottom-color: #84cc16; }
+    .name-tile.theme-lime:hover { border-color: #84cc16; }
+
+    .tile-icon {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 18px 16px;
-      margin-bottom: 20px;
-      border-radius: 14px;
-      border: 1.5px dashed #cbd5e1;
-      background: #f8fafc;
-      transition: all 0.25s ease;
-    }
-
-    .roulette-box.spinning {
-      border-style: solid;
-      border-color: #eab308;
-      background: #fefce8;
-    }
-
-    .roulette-box.done {
-      border-style: solid;
-      border-color: #16a34a;
-      background: #f0fdf4;
-    }
-
-    .roulette-label {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #64748b;
-      margin-bottom: 6px;
-    }
-
-    .roulette-box.done .roulette-label {
-      color: #15803d;
-    }
-
-    .roulette-name {
-      font-size: 22px;
+      font-size: 13px;
       font-weight: 800;
+      color: #ffffff;
+    }
+
+    .theme-cyan .tile-icon { background: #06b6d4; }
+    .theme-pink .tile-icon { background: #ec4899; }
+    .theme-lime .tile-icon { background: #84cc16; }
+
+    .tile-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tile-name {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
       color: #0f172a;
+      line-height: 1.25;
       word-break: break-word;
     }
 
-    .roulette-box.done .roulette-name {
-      color: #14532d;
+    .tile-status {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
     }
 
-    button {
-      width: 100%;
-      padding: 14px 18px;
-      font-size: 15px;
-      font-weight: 700;
+    .name-tile.drawn {
+      background: #f8fafc;
+    }
+
+    .name-tile.drawn .tile-status {
+      color: #16a34a;
+    }
+
+    /* Vista de sorteo / resultado */
+    .stage-card {
+      max-width: 480px;
+      margin: 12px auto 0;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-bottom: 6px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 0 24px 28px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .stage-ribbon {
+      margin: 0 -30px 22px;
+      padding: 12px 20px;
+      background: #ec4899;
+      border-bottom: 4px solid #db2777;
+      border-radius: 8px;
       color: #ffffff;
-      background-color: #16a34a;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .stage-ribbon.done {
+      background: #84cc16;
+      border-bottom-color: #65a30d;
+    }
+
+    .player-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 18px;
+    }
+
+    /* Barra de carga estilo juego */
+    .progress-wrap {
+      margin: 8px 0 20px;
+    }
+
+    .progress-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 6px 6px 0 0;
+      background: #06b6d4;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      height: 22px;
+      background: #e2e8f0;
+      border-radius: 8px;
+      border-bottom: 4px solid #cbd5e1;
+      overflow: hidden;
+      padding: 3px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 5px;
+      background: linear-gradient(90deg, #06b6d4, #22d3ee);
+      transition: width 0.08s linear;
+    }
+
+    .progress-meta {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .result-box {
+      padding: 22px 16px;
+      border-radius: 14px;
+      background: #f7fee7;
+      border: 2px solid #bef264;
+      margin-bottom: 20px;
+    }
+
+    .result-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4d7c0f;
+      margin-bottom: 6px;
+    }
+
+    .result-name {
+      display: block;
+      font-size: 25px;
+      font-weight: 800;
+      color: #1a2e05;
+      word-break: break-word;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      background: #84cc16;
       border: none;
-      border-bottom: 4px solid #15803d;
+      border-bottom: 4px solid #65a30d;
       border-radius: 12px;
       cursor: pointer;
-      transition: background-color 0.15s, transform 0.1s;
+      transition: transform 0.1s ease, background-color 0.15s ease;
     }
 
-    button:hover:not(:disabled) {
-      background-color: #15803d;
+    .action-btn:hover:not(:disabled) {
+      background: #65a30d;
     }
 
-    button:active:not(:disabled) {
-      transform: translateY(1px);
+    .action-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
     }
 
-    button:disabled {
-      background-color: #cbd5e1;
-      border-bottom-color: #94a3b8;
-      color: #475569;
+    .action-btn:disabled {
+      background: #e2e8f0;
+      border-bottom-color: #cbd5e1;
+      color: #64748b;
       cursor: not-allowed;
     }
 
+    .back-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-bottom: 3px solid #cbd5e1;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      background: #f1f5f9;
+    }
+
     .note {
-      margin: 14px 0 0;
+      margin: 12px 0 0;
       font-size: 12px;
       color: #94a3b8;
     }
 
     .hidden {
-      display: none;
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      .header-ribbon {
+        margin: 0 -10px 14px;
+        font-size: 18px;
+      }
+      .stage-ribbon {
+        margin: 0 -14px 18px;
+      }
+      .names-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <span class="badge">Edición 2026</span>
-    <h1>Intercambio Familiar 2026</h1>
-    <p class="subtitle">Descubre quién será tu amigo secreto en este intercambio.</p>
+  <div class="container">
+    <!-- Vista 1: Tablero con los 23 nombres -->
+    <section id="board-view">
+      <div class="header-card">
+        <div class="header-ribbon">Intercambio Familiar 2026</div>
+        <p class="instruction">Selecciona tu nombre para descubrir a tu amigo secreto</p>
+        <p class="sub-instruction">Toca tu tarjeta una sola vez. Tu resultado quedará guardado.</p>
+      </div>
 
-    <div id="greeting" class="greeting hidden"></div>
+      <div id="names-grid" class="names-grid"></div>
+    </section>
 
-    <div id="selector-wrapper" class="field">
-      <label for="participant-select">Selecciona tu nombre</label>
-      <select id="participant-select">
-        <option value="">-- Elige tu nombre --</option>
-      </select>
-    </div>
+    <!-- Vista 2: Pantalla de sorteo / resultado -->
+    <section id="stage-view" class="stage-card hidden">
+      <div id="stage-ribbon" class="stage-ribbon">Turno de juego</div>
+      <div id="player-pill" class="player-pill"></div>
 
-    <div id="roulette-box" class="roulette-box">
-      <span id="roulette-label" class="roulette-label">Tu amigo secreto</span>
-      <span id="roulette-name" class="roulette-name">?</span>
-    </div>
+      <div id="progress-wrap" class="progress-wrap hidden">
+        <span class="progress-tag">Buscando tu amigo secreto...</span>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progress-percent">0%</span>
+          <span id="progress-hint">Mezclando tarjetas...</span>
+        </div>
+      </div>
 
-    <button id="draw-btn" type="button" disabled>Sortear mi amigo secreto</button>
-    <p id="status-note" class="note">Solo puedes realizar el sorteo una vez.</p>
-  </main>
+      <div id="result-box" class="result-box hidden">
+        <span class="result-label">Te tocó regalarle a</span>
+        <span id="result-name" class="result-name"></span>
+      </div>
+
+      <button id="draw-btn" type="button" class="action-btn">Sortear mi amigo secreto</button>
+      <button id="back-btn" type="button" class="back-btn">Volver a la lista de nombres</button>
+      <p id="status-note" class="note">Solo puedes realizar el sorteo una vez.</p>
+    </section>
+  </div>
 
   <script>
     const ASIGNACIONES = {
@@ -241,58 +397,137 @@
     };
 
     const PARTICIPANTES = Object.keys(ASIGNACIONES);
-    const selectEl = document.getElementById("participant-select");
-    const selectorWrapper = document.getElementById("selector-wrapper");
-    const greetingEl = document.getElementById("greeting");
-    const rouletteBox = document.getElementById("roulette-box");
-    const rouletteLabel = document.getElementById("roulette-label");
-    const rouletteName = document.getElementById("roulette-name");
+    const THEMES = ["theme-cyan", "theme-pink", "theme-lime"];
+
+    const boardView = document.getElementById("board-view");
+    const namesGrid = document.getElementById("names-grid");
+    const stageView = document.getElementById("stage-view");
+    const stageRibbon = document.getElementById("stage-ribbon");
+    const playerPill = document.getElementById("player-pill");
+    const progressWrap = document.getElementById("progress-wrap");
+    const progressFill = document.getElementById("progress-fill");
+    const progressPercent = document.getElementById("progress-percent");
+    const progressHint = document.getElementById("progress-hint");
+    const resultBox = document.getElementById("result-box");
+    const resultName = document.getElementById("result-name");
     const drawBtn = document.getElementById("draw-btn");
+    const backBtn = document.getElementById("back-btn");
     const statusNote = document.getElementById("status-note");
 
     let currentParticipant = "";
-    let isSpinning = false;
-
-    PARTICIPANTES.forEach((nombre) => {
-      const opt = document.createElement("option");
-      opt.value = nombre;
-      opt.textContent = nombre;
-      selectEl.appendChild(opt);
-    });
+    let isDrawing = false;
+    let lockedByUrl = false;
 
     function getStorageKey(nombre) {
       return `intercambio_2026_${nombre}`;
     }
 
-    function updateViewForParticipant(nombre) {
-      currentParticipant = nombre;
-      rouletteBox.classList.remove("spinning", "done");
+    function getInitials(nombre) {
+      const parts = nombre.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
 
-      if (!nombre || !ASIGNACIONES[nombre]) {
-        rouletteLabel.textContent = "Tu amigo secreto";
-        rouletteName.textContent = "?";
-        drawBtn.disabled = true;
-        drawBtn.textContent = "Sortear mi amigo secreto";
-        statusNote.textContent = "Solo puedes realizar el sorteo una vez.";
-        return;
-      }
+    function renderBoard() {
+      namesGrid.innerHTML = "";
+      PARTICIPANTES.forEach((nombre, idx) => {
+        const saved = localStorage.getItem(getStorageKey(nombre));
+        const theme = THEMES[idx % THEMES.length];
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `name-tile ${theme}${saved ? " drawn" : ""}`;
+        btn.innerHTML = `
+          <span class="tile-icon">${saved ? "✓" : getInitials(nombre)}</span>
+          <span class="tile-text">
+            <span class="tile-name">${nombre}</span>
+            <span class="tile-status">${saved ? "Listo" : "Disponible"}</span>
+          </span>
+        `;
+        btn.addEventListener("click", () => openParticipant(nombre));
+        namesGrid.appendChild(btn);
+      });
+    }
+
+    function openParticipant(nombre) {
+      currentParticipant = nombre;
+      boardView.classList.add("hidden");
+      stageView.classList.remove("hidden");
+      backBtn.classList.toggle("hidden", lockedByUrl);
+
+      playerPill.textContent = `Hola, ${nombre}`;
+      progressWrap.classList.add("hidden");
+      progressFill.style.width = "0%";
+      progressPercent.textContent = "0%";
 
       const saved = localStorage.getItem(getStorageKey(nombre));
       if (saved) {
-        rouletteBox.classList.add("done");
-        rouletteLabel.textContent = "Te tocó regalarle a";
-        rouletteName.textContent = saved;
+        stageRibbon.textContent = "¡Amigo secreto asignado!";
+        stageRibbon.classList.add("done");
+        resultBox.classList.remove("hidden");
+        resultName.textContent = saved;
         drawBtn.disabled = true;
         drawBtn.textContent = "Sorteo ya realizado";
         statusNote.textContent = "Tu resultado ya quedó guardado en este dispositivo.";
       } else {
-        rouletteLabel.textContent = "Tu amigo secreto";
-        rouletteName.textContent = "?";
+        stageRibbon.textContent = "Listo para jugar";
+        stageRibbon.classList.remove("done");
+        resultBox.classList.add("hidden");
         drawBtn.disabled = false;
         drawBtn.textContent = "Sortear mi amigo secreto";
         statusNote.textContent = "Solo puedes realizar el sorteo una vez.";
       }
     }
+
+    backBtn.addEventListener("click", () => {
+      if (isDrawing || lockedByUrl) return;
+      stageView.classList.add("hidden");
+      boardView.classList.remove("hidden");
+      renderBoard();
+    });
+
+    drawBtn.addEventListener("click", () => {
+      if (isDrawing || !currentParticipant || !ASIGNACIONES[currentParticipant]) return;
+      if (localStorage.getItem(getStorageKey(currentParticipant))) return;
+
+      isDrawing = true;
+      drawBtn.disabled = true;
+      backBtn.disabled = true;
+      drawBtn.textContent = "Sorteando...";
+      progressWrap.classList.remove("hidden");
+      resultBox.classList.add("hidden");
+
+      const target = ASIGNACIONES[currentParticipant];
+      const pool = PARTICIPANTES.filter((n) => n !== currentParticipant);
+      const startTime = Date.now();
+      const durationMs = 2400;
+
+      const intervalId = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+        progressFill.style.width = `${pct}%`;
+        progressPercent.textContent = `${pct}%`;
+        progressHint.textContent = pool[Math.floor(Math.random() * pool.length)];
+
+        if (elapsed >= durationMs) {
+          clearInterval(intervalId);
+          isDrawing = false;
+          backBtn.disabled = false;
+          localStorage.setItem(getStorageKey(currentParticipant), target);
+
+          progressWrap.classList.add("hidden");
+          stageRibbon.textContent = "¡Amigo secreto asignado!";
+          stageRibbon.classList.add("done");
+          resultBox.classList.remove("hidden");
+          resultName.textContent = target;
+          drawBtn.textContent = "Sorteo ya realizado";
+          drawBtn.disabled = true;
+          statusNote.textContent = "Tu resultado ya quedó guardado en este dispositivo.";
+        }
+      }, 80);
+    });
+
+    renderBoard();
 
     const params = new URLSearchParams(window.location.search);
     const paramNombre = params.get("p");
@@ -301,54 +536,10 @@
         (n) => n.toLowerCase() === paramNombre.trim().toLowerCase()
       );
       if (match) {
-        selectorWrapper.classList.add("hidden");
-        greetingEl.textContent = `Hola, ${match}`;
-        greetingEl.classList.remove("hidden");
-        updateViewForParticipant(match);
+        lockedByUrl = true;
+        openParticipant(match);
       }
     }
-
-    selectEl.addEventListener("change", (e) => {
-      if (isSpinning) return;
-      updateViewForParticipant(e.target.value);
-    });
-
-    drawBtn.addEventListener("click", () => {
-      if (isSpinning || !currentParticipant || !ASIGNACIONES[currentParticipant]) return;
-      if (localStorage.getItem(getStorageKey(currentParticipant))) return;
-
-      isSpinning = true;
-      drawBtn.disabled = true;
-      selectEl.disabled = true;
-      drawBtn.textContent = "Sorteando...";
-      rouletteBox.classList.remove("done");
-      rouletteBox.classList.add("spinning");
-      rouletteLabel.textContent = "Buscando tu amigo secreto...";
-
-      const target = ASIGNACIONES[currentParticipant];
-      const pool = PARTICIPANTES.filter((n) => n !== currentParticipant);
-      const startTime = Date.now();
-      const durationMs = 2500;
-
-      const intervalId = setInterval(() => {
-        const randomName = pool[Math.floor(Math.random() * pool.length)];
-        rouletteName.textContent = randomName;
-
-        if (Date.now() - startTime >= durationMs) {
-          clearInterval(intervalId);
-          isSpinning = false;
-          localStorage.setItem(getStorageKey(currentParticipant), target);
-          rouletteBox.classList.remove("spinning");
-          rouletteBox.classList.add("done");
-          rouletteLabel.textContent = "Te tocó regalarle a";
-          rouletteName.textContent = target;
-          drawBtn.textContent = "Sorteo ya realizado";
-          drawBtn.disabled = true;
-          selectEl.disabled = false;
-          statusNote.textContent = "Tu resultado ya quedó guardado en este dispositivo.";
-        }
-      }, 90);
-    });
   </script>
 </body>
 </html>
