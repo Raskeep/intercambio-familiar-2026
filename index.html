@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intercambio Familiar 2026</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background-color: #ffffff;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 32px 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #15803d;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      margin: 8px 0 24px;
+      font-size: 14px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    .greeting {
+      margin: 0 0 20px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .field {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      color: #0f172a;
+      background-color: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus {
+      border-color: #16a34a;
+    }
+
+    .roulette-box {
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 16px;
+      margin-bottom: 20px;
+      border-radius: 14px;
+      border: 1.5px dashed #cbd5e1;
+      background: #f8fafc;
+      transition: all 0.25s ease;
+    }
+
+    .roulette-box.spinning {
+      border-style: solid;
+      border-color: #eab308;
+      background: #fefce8;
+    }
+
+    .roulette-box.done {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .roulette-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .roulette-box.done .roulette-label {
+      color: #15803d;
+    }
+
+    .roulette-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .roulette-box.done .roulette-name {
+      color: #14532d;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: #16a34a;
+      border: none;
+      border-bottom: 4px solid #15803d;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #15803d;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      background-color: #cbd5e1;
+      border-bottom-color: #94a3b8;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    .note {
+      margin: 14px 0 0;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">Edición 2026</span>
+    <h1>Intercambio Familiar 2026</h1>
+    <p class="subtitle">Descubre quién será tu amigo secreto en este intercambio.</p>
+
+    <div id="greeting" class="greeting hidden"></div>
+
+    <div id="selector-wrapper" class="field">
+      <label for="participant-select">Selecciona tu nombre</label>
+      <select id="participant-select">
+        <option value="">-- Elige tu nombre --</option>
+      </select>
+    </div>
+
+    <div id="roulette-box" class="roulette-box">
+      <span id="roulette-label" class="roulette-label">Tu amigo secreto</span>
+      <span id="roulette-name" class="roulette-name">?</span>
+    </div>
+
+    <button id="draw-btn" type="button" disabled>Sortear mi amigo secreto</button>
+    <p id="status-note" class="note">Solo puedes realizar el sorteo una vez.</p>
+  </main>
+
+  <script>
+    const ASIGNACIONES = {
+      "Carlos Salguero": "Carol (Evelyn)",
+      "Juana Salvador": "Carlos Sut",
+      "Harry Salguero": "Yair Pablo Sut",
+      "María Salvador": "Himelita Sut",
+      "Himelita Sut": "Juana Salvador",
+      "Mario Calel Tol": "Tito",
+      "Antony Calel (Marito)": "Zulma Guillén",
+      "Erika Calel": "Luis Pablo Guillén",
+      "Oscarito Calel": "Melissa",
+      "Jessica Calel": "Tío Chente",
+      "Carol (Evelyn)": "Harry Salguero",
+      "Juan Diego": "Carlitos Sut Guillén",
+      "Julio": "Zaidé Sut",
+      "Melissa": "Mario Calel Tol",
+      "Samuel": "Carlos Salguero",
+      "Tío Chente": "Jessica Calel",
+      "Yair Pablo Sut": "Oscarito Calel",
+      "Zaidé Sut": "María Salvador",
+      "Tito": "Juan Diego",
+      "Carlos Sut": "Erika Calel",
+      "Zulma Guillén": "Samuel",
+      "Carlitos Sut Guillén": "Antony Calel (Marito)",
+      "Luis Pablo Guillén": "Julio"
+    };
+
+    const PARTICIPANTES = Object.keys(ASIGNACIONES);
+    const selectEl = document.getElementById("participant-select");
+    const selectorWrapper = document.getElementById("selector-wrapper");
+    const greetingEl = document.getElementById("greeting");
+    const rouletteBox = document.getElementById("roulette-box");
+    const rouletteLabel = document.getElementById("roulette-label");
+    const rouletteName = document.getElementById("roulette-name");
+    const drawBtn = document.getElementById("draw-btn");
+    const statusNote = document.getElementById("status-note");
+
+    let currentParticipant = "";
+    let isSpinning = false;
+
+    PARTICIPANTES.forEach((nombre) => {
+      const opt = document.createElement("option");
+      opt.value = nombre;
+      opt.textContent = nombre;
+      selectEl.appendChild(opt);
+    });
+
+    function getStorageKey(nombre) {
+      return `intercambio_2026_${nombre}`;
+    }
+
+    function updateViewForParticipant(nombre) {
+      currentParticipant = nombre;
+      rouletteBox.classList.remove("spinning", "done");
+
+      if (!nombre || !ASIGNACIONES[nombre]) {
+        rouletteLabel.textContent = "Tu amigo secreto";
+        rouletteName.textContent = "?";
+        drawBtn.disabled = true;
+        drawBtn.textContent = "Sortear mi amigo secreto";
+        statusNote.textContent = "Solo puedes realizar el sorteo una vez.";
+        return;
+      }
+
+      const saved = localStorage.getItem(getStorageKey(nombre));
+      if (saved) {
+        rouletteBox.classList.add("done");
+        rouletteLabel.textContent = "Te tocó regalarle a";
+        rouletteName.textContent = saved;
+        drawBtn.disabled = true;
+        drawBtn.textContent = "Sorteo ya realizado";
+        statusNote.textContent = "Tu resultado ya quedó guardado en este dispositivo.";
+      } else {
+        rouletteLabel.textContent = "Tu amigo secreto";
+        rouletteName.textContent = "?";
+        drawBtn.disabled = false;
+        drawBtn.textContent = "Sortear mi amigo secreto";
+        statusNote.textContent = "Solo puedes realizar el sorteo una vez.";
+      }
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const paramNombre = params.get("p");
+    if (paramNombre) {
+      const match = PARTICIPANTES.find(
+        (n) => n.toLowerCase() === paramNombre.trim().toLowerCase()
+      );
+      if (match) {
+        selectorWrapper.classList.add("hidden");
+        greetingEl.textContent = `Hola, ${match}`;
+        greetingEl.classList.remove("hidden");
+        updateViewForParticipant(match);
+      }
+    }
+
+    selectEl.addEventListener("change", (e) => {
+      if (isSpinning) return;
+      updateViewForParticipant(e.target.value);
+    });
+
+    drawBtn.addEventListener("click", () => {
+      if (isSpinning || !currentParticipant || !ASIGNACIONES[currentParticipant]) return;
+      if (localStorage.getItem(getStorageKey(currentParticipant))) return;
+
+      isSpinning = true;
+      drawBtn.disabled = true;
+      selectEl.disabled = true;
+      drawBtn.textContent = "Sorteando...";
+      rouletteBox.classList.remove("done");
+      rouletteBox.classList.add("spinning");
+      rouletteLabel.textContent = "Buscando tu amigo secreto...";
+
+      const target = ASIGNACIONES[currentParticipant];
+      const pool = PARTICIPANTES.filter((n) => n !== currentParticipant);
+      const startTime = Date.now();
+      const durationMs = 2500;
+
+      const intervalId = setInterval(() => {
+        const randomName = pool[Math.floor(Math.random() * pool.length)];
+        rouletteName.textContent = randomName;
+
+        if (Date.now() - startTime >= durationMs) {
+          clearInterval(intervalId);
+          isSpinning = false;
+          localStorage.setItem(getStorageKey(currentParticipant), target);
+          rouletteBox.classList.remove("spinning");
+          rouletteBox.classList.add("done");
+          rouletteLabel.textContent = "Te tocó regalarle a";
+          rouletteName.textContent = target;
+          drawBtn.textContent = "Sorteo ya realizado";
+          drawBtn.disabled = true;
+          selectEl.disabled = false;
+          statusNote.textContent = "Tu resultado ya quedó guardado en este dispositivo.";
+        }
+      }, 90);
+    });
+  </script>
+</body>
+</html>
