@@ -1,5 +1,6 @@
-FROM nginx:alpine
-COPY index.html /usr/share/nginx/html/index.html
-COPY default.conf.template /etc/nginx/templates/default.conf.template
+FROM node:22-alpine
+WORKDIR /app
+COPY server.js /app/server.js
+COPY index.html /app/index.html
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["node", "server.js"]

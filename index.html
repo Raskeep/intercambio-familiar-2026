@@ -588,33 +588,6 @@
   </div>
 
   <script>
-    const ASIGNACIONES = {
-      "Carlos Salguero": "Carol (Evelyn)",
-      "Juana Salvador": "Carlos Sut",
-      "Harry Salguero": "Yair Pablo Sut",
-      "María Salvador": "Himelita Sut",
-      "Himelita Sut": "Juana Salvador",
-      "Mario Calel Tol": "Tito",
-      "Antony Calel (Marito)": "Zulma Guillén",
-      "Erika Calel": "Luis Pablo Guillén",
-      "Oscarito Calel": "Melissa",
-      "Jessica Calel": "Tío Chente",
-      "Carol (Evelyn)": "Harry Salguero",
-      "Juan Diego": "Carlitos Sut Guillén",
-      "Julio": "Zaidé Sut",
-      "Melissa": "Mario Calel Tol",
-      "Samuel": "Carlos Salguero",
-      "Tío Chente": "Jessica Calel",
-      "Yair Pablo Sut": "Oscarito Calel",
-      "Zaidé Sut": "María Salvador",
-      "Tito": "Juan Diego",
-      "Carlos Sut": "Erika Calel",
-      "Zulma Guillén": "Samuel",
-      "Carlitos Sut Guillén": "Antony Calel (Marito)",
-      "Luis Pablo Guillén": "Julio"
-    };
-
-    const PARTICIPANTES = Object.keys(ASIGNACIONES);
     const THEMES = ["theme-cyan", "theme-pink", "theme-lime"];
 
     const boardView = document.getElementById("board-view");
@@ -637,14 +610,21 @@
     const confirmYes = document.getElementById("confirm-yes");
     const confirmNo = document.getElementById("confirm-no");
 
+    let PARTICIPANTES = [];
+    let globalLocked = new Set();
     let currentParticipant = "";
     let pendingParticipant = "";
     let pendingButton = null;
     let isDrawing = false;
     let lockedByUrl = false;
+    let initialLoad = true;
 
     function getStorageKey(nombre) {
       return `intercambio_2026_${nombre}`;
+    }
+
+    function isParticipantLocked(nombre) {
+      return globalLocked.has(nombre) || Boolean(localStorage.getItem(getStorageKey(nombre)));
     }
 
     function getInitials(nombre) {
@@ -658,7 +638,7 @@
       pendingButton = btn;
       confirmTitle.textContent = `¿Eres tú, ${nombre}?`;
       confirmText.textContent =
-        "Solo podrás ver el resultado una única vez. Al regresar o recargar, este nombre quedará bloqueado.";
+        "Solo podrás ver el resultado una única vez. Al salir o recargar, este nombre quedará bloqueado para todos.";
       confirmModal.classList.remove("hidden");
     }
 
@@ -686,14 +666,16 @@
     function renderBoard() {
       namesGrid.innerHTML = "";
       PARTICIPANTES.forEach((nombre, idx) => {
-        const isLocked = Boolean(localStorage.getItem(getStorageKey(nombre)));
+        const isLocked = isParticipantLocked(nombre);
         const theme = THEMES[idx % THEMES.length];
 
         const btn = document.createElement("button");
         btn.type = "button";
         btn.disabled = isLocked;
-        btn.className = `name-tile animate-in ${theme}${isLocked ? " drawn" : ""}`;
-        btn.style.animationDelay = `${Math.min(idx * 24, 420)}ms`;
+        btn.className = `name-tile${initialLoad ? " animate-in" : ""} ${theme}${isLocked ? " drawn" : ""}`;
+        if (initialLoad) {
+          btn.style.animationDelay = `${Math.min(idx * 24, 420)}ms`;
+        }
         btn.innerHTML = `
           <span class="tile-icon">${isLocked ? "✓" : getInitials(nombre)}</span>
           <span class="tile-text">
@@ -709,6 +691,7 @@
         }
         namesGrid.appendChild(btn);
       });
+      initialLoad = false;
     }
 
     function launchConfetti() {
@@ -754,15 +737,14 @@
       progressFill.style.width = "0%";
       progressPercent.textContent = "0%";
 
-      const alreadyLocked = Boolean(localStorage.getItem(getStorageKey(nombre)));
-      if (alreadyLocked) {
+      if (isParticipantLocked(nombre)) {
         stageRibbon.textContent = "Nombre bloqueado";
         stageRibbon.classList.remove("done");
         resultBox.classList.add("hidden");
         drawBtn.disabled = true;
         drawBtn.textContent = "Sorteo ya realizado";
         statusNote.textContent =
-          "Este participante ya vio su resultado una vez y quedó bloqueado.";
+          "Este participante ya realizó su sorteo y quedó bloqueado en todos los dispositivos.";
       } else {
         stageRibbon.textContent = "Listo para jugar";
         stageRibbon.classList.remove("done");
@@ -777,12 +759,11 @@
       if (isDrawing || lockedByUrl) return;
       stageView.classList.add("hidden");
       boardView.classList.remove("hidden");
-      renderBoard();
+      void syncState();
     });
 
-    drawBtn.addEventListener("click", () => {
-      if (isDrawing || !currentParticipant || !ASIGNACIONES[currentParticipant]) return;
-      if (localStorage.getItem(getStorageKey(currentParticipant))) return;
+    drawBtn.addEventListener("click", async () => {
+      if (isDrawing || !currentParticipant || isParticipantLocked(currentParticipant)) return;
 
       isDrawing = true;
       drawBtn.disabled = true;
@@ -791,53 +772,120 @@
       progressWrap.classList.remove("hidden");
       resultBox.classList.add("hidden");
 
-      const target = ASIGNACIONES[currentParticipant];
       const pool = PARTICIPANTES.filter((n) => n !== currentParticipant);
       const startTime = Date.now();
       const durationMs = 2400;
 
+      const drawPromise = fetch("/api/draw", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: currentParticipant }),
+      }).then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) {
+          if (Array.isArray(data.locked)) {
+            globalLocked = new Set(data.locked);
+          }
+          throw new Error(data.error || "Este nombre ya fue sorteado.");
+        }
+        return data;
+      });
+
       const intervalId = setInterval(() => {
         const elapsed = Date.now() - startTime;
-        const pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+        const pct = Math.min(96, Math.round((elapsed / durationMs) * 100));
         progressFill.style.width = `${pct}%`;
         progressPercent.textContent = `${pct}%`;
-        progressHint.textContent = pool[Math.floor(Math.random() * pool.length)];
-
-        if (elapsed >= durationMs) {
-          clearInterval(intervalId);
-          isDrawing = false;
-          backBtn.disabled = false;
-          localStorage.setItem(getStorageKey(currentParticipant), "locked");
-
-          progressWrap.classList.add("hidden");
-          stageRibbon.textContent = "¡Amigo secreto asignado!";
-          stageRibbon.classList.add("done");
-          resultBox.classList.remove("hidden", "animate-reveal");
-          void resultBox.offsetWidth;
-          resultBox.classList.add("animate-reveal");
-          resultName.textContent = target;
-          launchConfetti();
-          drawBtn.textContent = "Sorteo realizado";
-          drawBtn.disabled = true;
-          statusNote.textContent =
-            "¡Anota o toma captura ahora! Al volver o recargar no podrás verlo de nuevo.";
+        if (pool.length > 0) {
+          progressHint.textContent = pool[Math.floor(Math.random() * pool.length)];
         }
       }, 80);
+
+      try {
+        const [data] = await Promise.all([
+          drawPromise,
+          new Promise((resolve) => setTimeout(resolve, durationMs)),
+        ]);
+
+        clearInterval(intervalId);
+        progressFill.style.width = "100%";
+        progressPercent.textContent = "100%";
+
+        if (Array.isArray(data.locked)) {
+          globalLocked = new Set(data.locked);
+        } else {
+          globalLocked.add(currentParticipant);
+        }
+        localStorage.setItem(getStorageKey(currentParticipant), "locked");
+
+        isDrawing = false;
+        backBtn.disabled = false;
+
+        progressWrap.classList.add("hidden");
+        stageRibbon.textContent = "¡Amigo secreto asignado!";
+        stageRibbon.classList.add("done");
+        resultBox.classList.remove("hidden", "animate-reveal");
+        void resultBox.offsetWidth;
+        resultName.textContent = data.assignedTo;
+        resultBox.classList.add("animate-reveal");
+        launchConfetti();
+        drawBtn.textContent = "Sorteo realizado";
+        drawBtn.disabled = true;
+        statusNote.textContent =
+          "¡Anota o toma captura ahora! Al volver o recargar no podrás verlo de nuevo.";
+      } catch (err) {
+        clearInterval(intervalId);
+        isDrawing = false;
+        backBtn.disabled = false;
+        progressWrap.classList.add("hidden");
+        stageRibbon.textContent = "Nombre bloqueado";
+        stageRibbon.classList.remove("done");
+        drawBtn.textContent = "Sorteo ya realizado";
+        drawBtn.disabled = true;
+        statusNote.textContent = err.message || "Este nombre ya fue sorteado en otro dispositivo.";
+      }
     });
 
-    renderBoard();
-
-    const params = new URLSearchParams(window.location.search);
-    const paramNombre = params.get("p");
-    if (paramNombre) {
-      const match = PARTICIPANTES.find(
-        (n) => n.toLowerCase() === paramNombre.trim().toLowerCase()
-      );
-      if (match) {
-        lockedByUrl = true;
-        openParticipant(match);
+    async function syncState() {
+      try {
+        const res = await fetch("/api/state", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.participants)) {
+          PARTICIPANTES = data.participants;
+        }
+        if (Array.isArray(data.locked)) {
+          globalLocked = new Set(data.locked);
+        }
+        if (!boardView.classList.contains("hidden")) {
+          renderBoard();
+        }
+      } catch {
+        // Ignorar errores temporales de red al refrescar
       }
     }
+
+    (async function init() {
+      await syncState();
+
+      const params = new URLSearchParams(window.location.search);
+      const paramNombre = params.get("p");
+      if (paramNombre) {
+        const match = PARTICIPANTES.find(
+          (n) => n.toLowerCase() === paramNombre.trim().toLowerCase()
+        );
+        if (match) {
+          lockedByUrl = true;
+          openParticipant(match);
+        }
+      }
+
+      setInterval(() => {
+        if (!boardView.classList.contains("hidden") && !isDrawing) {
+          void syncState();
+        }
+      }, 4000);
+    })();
   </script>
 </body>
 </html>
