@@ -142,11 +142,101 @@
     }
 
     .name-tile.drawn {
-      background: #f8fafc;
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+      border-bottom-color: #cbd5e1;
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .name-tile.drawn .tile-icon {
+      background: #94a3b8;
+    }
+
+    .name-tile.drawn .tile-name {
+      color: #64748b;
     }
 
     .name-tile.drawn .tile-status {
-      color: #16a34a;
+      color: #64748b;
+    }
+
+    /* Modal de confirmación */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-bottom: 6px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+      animation: stagePopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .modal-text {
+      margin: 10px 0 20px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #475569;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-confirm-btn {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+      background: #06b6d4;
+      border: none;
+      border-bottom: 4px solid #0891b2;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .modal-confirm-btn:hover {
+      background: #0891b2;
+    }
+
+    .modal-cancel-btn {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-bottom: 3px solid #cbd5e1;
+      border-radius: 10px;
+      cursor: pointer;
     }
 
     /* Vista de sorteo / resultado */
@@ -485,6 +575,18 @@
     </section>
   </div>
 
+  <!-- Modal de confirmación al seleccionar nombre -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="confirm-title" class="modal-title">¿Confirmas tu nombre?</h2>
+      <p id="confirm-text" class="modal-text"></p>
+      <div class="modal-actions">
+        <button id="confirm-yes" type="button" class="modal-confirm-btn">Sí, soy yo</button>
+        <button id="confirm-no" type="button" class="modal-cancel-btn">No, elegir otro</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const ASIGNACIONES = {
       "Carlos Salguero": "Carol (Evelyn)",
@@ -529,8 +631,15 @@
     const drawBtn = document.getElementById("draw-btn");
     const backBtn = document.getElementById("back-btn");
     const statusNote = document.getElementById("status-note");
+    const confirmModal = document.getElementById("confirm-modal");
+    const confirmTitle = document.getElementById("confirm-title");
+    const confirmText = document.getElementById("confirm-text");
+    const confirmYes = document.getElementById("confirm-yes");
+    const confirmNo = document.getElementById("confirm-no");
 
     let currentParticipant = "";
+    let pendingParticipant = "";
+    let pendingButton = null;
     let isDrawing = false;
     let lockedByUrl = false;
 
@@ -544,28 +653,60 @@
       return (parts[0][0] + parts[1][0]).toUpperCase();
     }
 
+    function askConfirmation(nombre, btn) {
+      pendingParticipant = nombre;
+      pendingButton = btn;
+      confirmTitle.textContent = `¿Eres tú, ${nombre}?`;
+      confirmText.textContent =
+        "Solo podrás ver el resultado una única vez. Al regresar o recargar, este nombre quedará bloqueado.";
+      confirmModal.classList.remove("hidden");
+    }
+
+    confirmYes.addEventListener("click", () => {
+      if (!pendingParticipant) return;
+      const chosen = pendingParticipant;
+      const btn = pendingButton;
+      confirmModal.classList.add("hidden");
+      pendingParticipant = "";
+      pendingButton = null;
+      if (btn) {
+        btn.classList.add("picking");
+        setTimeout(() => openParticipant(chosen), 190);
+      } else {
+        openParticipant(chosen);
+      }
+    });
+
+    confirmNo.addEventListener("click", () => {
+      confirmModal.classList.add("hidden");
+      pendingParticipant = "";
+      pendingButton = null;
+    });
+
     function renderBoard() {
       namesGrid.innerHTML = "";
       PARTICIPANTES.forEach((nombre, idx) => {
-        const saved = localStorage.getItem(getStorageKey(nombre));
+        const isLocked = Boolean(localStorage.getItem(getStorageKey(nombre)));
         const theme = THEMES[idx % THEMES.length];
 
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `name-tile animate-in ${theme}${saved ? " drawn" : ""}`;
+        btn.disabled = isLocked;
+        btn.className = `name-tile animate-in ${theme}${isLocked ? " drawn" : ""}`;
         btn.style.animationDelay = `${Math.min(idx * 24, 420)}ms`;
         btn.innerHTML = `
-          <span class="tile-icon">${saved ? "✓" : getInitials(nombre)}</span>
+          <span class="tile-icon">${isLocked ? "✓" : getInitials(nombre)}</span>
           <span class="tile-text">
             <span class="tile-name">${nombre}</span>
-            <span class="tile-status">${saved ? "Listo" : "Disponible"}</span>
+            <span class="tile-status">${isLocked ? "Bloqueado" : "Disponible"}</span>
           </span>
         `;
-        btn.addEventListener("click", () => {
-          if (isDrawing) return;
-          btn.classList.add("picking");
-          setTimeout(() => openParticipant(nombre), 190);
-        });
+        if (!isLocked) {
+          btn.addEventListener("click", () => {
+            if (isDrawing) return;
+            askConfirmation(nombre, btn);
+          });
+        }
         namesGrid.appendChild(btn);
       });
     }
@@ -613,24 +754,22 @@
       progressFill.style.width = "0%";
       progressPercent.textContent = "0%";
 
-      const saved = localStorage.getItem(getStorageKey(nombre));
-      if (saved) {
-        stageRibbon.textContent = "¡Amigo secreto asignado!";
-        stageRibbon.classList.add("done");
-        resultBox.classList.remove("hidden", "animate-reveal");
-        void resultBox.offsetWidth;
-        resultBox.classList.add("animate-reveal");
-        resultName.textContent = saved;
+      const alreadyLocked = Boolean(localStorage.getItem(getStorageKey(nombre)));
+      if (alreadyLocked) {
+        stageRibbon.textContent = "Nombre bloqueado";
+        stageRibbon.classList.remove("done");
+        resultBox.classList.add("hidden");
         drawBtn.disabled = true;
         drawBtn.textContent = "Sorteo ya realizado";
-        statusNote.textContent = "Tu resultado ya quedó guardado en este dispositivo.";
+        statusNote.textContent =
+          "Este participante ya vio su resultado una vez y quedó bloqueado.";
       } else {
         stageRibbon.textContent = "Listo para jugar";
         stageRibbon.classList.remove("done");
         resultBox.classList.add("hidden");
         drawBtn.disabled = false;
         drawBtn.textContent = "Sortear mi amigo secreto";
-        statusNote.textContent = "Solo puedes realizar el sorteo una vez.";
+        statusNote.textContent = "Solo podrás ver el resultado una única vez.";
       }
     }
 
@@ -668,7 +807,7 @@
           clearInterval(intervalId);
           isDrawing = false;
           backBtn.disabled = false;
-          localStorage.setItem(getStorageKey(currentParticipant), target);
+          localStorage.setItem(getStorageKey(currentParticipant), "locked");
 
           progressWrap.classList.add("hidden");
           stageRibbon.textContent = "¡Amigo secreto asignado!";
@@ -678,9 +817,10 @@
           resultBox.classList.add("animate-reveal");
           resultName.textContent = target;
           launchConfetti();
-          drawBtn.textContent = "Sorteo ya realizado";
+          drawBtn.textContent = "Sorteo realizado";
           drawBtn.disabled = true;
-          statusNote.textContent = "Tu resultado ya quedó guardado en este dispositivo.";
+          statusNote.textContent =
+            "¡Anota o toma captura ahora! Al volver o recargar no podrás verlo de nuevo.";
         }
       }, 80);
     });
